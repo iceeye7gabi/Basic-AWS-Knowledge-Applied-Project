@@ -1,5 +1,5 @@
 resource "aws_lb" "main" {
-  name               = local.alb_name
+  # Omit fixed name so port/TG-style replacements never hit "already exists" in this lab layout.
   load_balancer_type = "application"
   internal           = false
   security_groups    = [aws_security_group.alb.id]
@@ -11,7 +11,6 @@ resource "aws_lb" "main" {
 }
 
 resource "aws_lb_target_group" "app" {
-  name        = substr("${var.project_name}-tg", 0, 32)
   port        = var.container_port
   protocol    = "HTTP"
   vpc_id      = aws_vpc.main.id

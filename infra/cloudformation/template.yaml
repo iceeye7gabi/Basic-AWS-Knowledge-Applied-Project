@@ -299,7 +299,7 @@ Resources:
   LoadBalancer:
     Type: AWS::ElasticLoadBalancingV2::LoadBalancer
     Properties:
-      Name: !Sub "${NamePrefix}-alb"
+      # Omit explicit Name so replacements (e.g. listener/TG changes) never collide with the old physical name.
       Scheme: internet-facing
       Type: application
       Subnets:
@@ -314,7 +314,7 @@ Resources:
   TargetGroup:
     Type: AWS::ElasticLoadBalancingV2::TargetGroup
     Properties:
-      Name: !Sub "${NamePrefix}-tg"
+      # Omit explicit Name: port/health-path changes replace this resource; a fixed name causes "already exists".
       Port: !Ref ContainerPort
       Protocol: HTTP
       VpcId: !Ref VPC
