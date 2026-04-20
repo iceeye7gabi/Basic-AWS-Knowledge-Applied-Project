@@ -33,6 +33,27 @@ a:hover {
   text-decoration: underline;
 }
 
+.deploy-banner {
+  background: linear-gradient(110deg, #1a2b4a 0%, #243b5c 45%, #1a2b4a 100%);
+  color: #f0f4fa;
+  border-bottom: 1px solid var(--border);
+}
+
+.deploy-banner-inner {
+  padding: 10px 20px;
+}
+
+.deploy-banner-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.deploy-banner-text strong {
+  color: #fff;
+  font-weight: 700;
+}
+
 header.site {
   background: var(--surface);
   border-bottom: 1px solid var(--border);

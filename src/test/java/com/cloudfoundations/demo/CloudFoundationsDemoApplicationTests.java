@@ -25,7 +25,9 @@ class CloudFoundationsDemoApplicationTests {
     void contextLoadsAndDashboardShowsSeededEnvironment() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Payments Prod")));
+                .andExpect(content().string(containsString("Payments Prod")))
+                .andExpect(content().string(containsString("deployed by")))
+                .andExpect(content().string(containsString("Gabi")));
     }
 
     @Test
