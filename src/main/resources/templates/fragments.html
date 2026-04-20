@@ -2,6 +2,17 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
 <header class="site" th:fragment="header">
+    <div class="deploy-banner" th:if="${deployedByDisplayName}">
+        <div class="inner deploy-banner-inner">
+            <p class="deploy-banner-text">
+                Hey — this demo was deployed by
+                <strong th:text="${deployedByDisplayName}">Gabi</strong>
+                when this service became ready at
+                <strong th:text="${serviceStartedAtUtcLabel}">2026-01-01 12:00:00 UTC</strong>
+                (task / JVM start time).
+            </p>
+        </div>
+    </div>
     <div class="inner">
         <div class="brand">Cloud Foundations Demo</div>
         <nav>

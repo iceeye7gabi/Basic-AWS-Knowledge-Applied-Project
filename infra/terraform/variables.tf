@@ -34,19 +34,19 @@ variable "db_backup_retention_days" {
 }
 
 variable "container_image" {
-  description = "Image URI for the ECS task. Use public ECR/nginx for a green stack, then switch to your ECR image for the Spring Boot app."
+  description = "Image URI for the ECS task. Empty string uses this configuration's ECR repository at :latest."
   type        = string
-  default     = "public.ecr.aws/docker/library/nginx:alpine"
+  default     = ""
 }
 
 variable "container_port" {
-  description = "Container listen port (80 for nginx demo; 8080 for this Spring Boot Dockerfile)."
+  description = "Container listen port (8080 for this Spring Boot Dockerfile)."
   type        = number
-  default     = 80
+  default     = 8080
 }
 
 variable "health_check_path" {
-  description = "ALB target group health check path (/ for nginx; /actuator/health for Spring Boot)."
+  description = "ALB target group health check path (/actuator/health for Spring Boot)."
   type        = string
-  default     = "/"
+  default     = "/actuator/health"
 }
