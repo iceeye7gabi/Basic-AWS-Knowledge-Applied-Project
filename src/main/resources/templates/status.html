@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Status · Cloud Foundations Demo</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main>
+    <h1>System status</h1>
+    <p class="muted">
+        Spring Boot Actuator exposes machine-readable probes under <code>/actuator/health</code>. Load balancers,
+        Kubernetes, and ECS use similar probe paths to implement <strong>high availability</strong> routing and
+        <strong>fault isolation</strong>.
+    </p>
+
+    <div class="card">
+        <h2 style="margin-top:0">What to check</h2>
+        <ul>
+            <li><a href="/actuator/health"><code>/actuator/health</code></a> — liveness/readiness style signals</li>
+            <li><a href="/actuator/info"><code>/actuator/info</code></a> — lightweight metadata for operators</li>
+        </ul>
+        <p class="muted">
+            Application name: <span th:text="${applicationName}">cloud-foundations-demo</span>
+        </p>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0">Operational excellence (Cloud Practitioner)</h2>
+        <p>
+            Monitoring is more than a green/red badge: it is the feedback loop for deployments. In AWS, you would
+            typically centralize logs (for example CloudWatch Logs) and metrics (for example custom metrics) and
+            define alarms that page people or trigger auto remediation.
+        </p>
+    </div>
+</main>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

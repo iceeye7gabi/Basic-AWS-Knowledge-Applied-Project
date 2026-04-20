@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored) and adjust.
+# aws_region            = "eu-central-1"
+# project_name          = "cloud-foundations-demo"
+# container_image       = "123456789012.dkr.ecr.eu-central-1.amazonaws.com/cloud-foundations-demo:latest"
+# container_port        = 8080
+# health_check_path     = "/actuator/health"
+# db_instance_class     = "db.t4g.micro"

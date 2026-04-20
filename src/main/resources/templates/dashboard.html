@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Dashboard · Cloud Foundations Demo</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main>
+    <h1>Operations dashboard</h1>
+    <p class="muted">
+        This page is the human-facing control tower. In AWS, similar signals would feed CloudWatch dashboards,
+        alarms, and operational runbooks.
+    </p>
+
+    <div class="grid">
+        <div class="card">
+            <div class="muted">Total environments</div>
+            <div style="font-size:34px;font-weight:800" th:text="${snapshot.totalEnvironments()}">0</div>
+        </div>
+        <div class="card">
+            <div class="muted">UP</div>
+            <div style="font-size:34px;font-weight:800" th:text="${snapshot.upCount()}">0</div>
+        </div>
+        <div class="card">
+            <div class="muted">DEGRADED</div>
+            <div style="font-size:34px;font-weight:800" th:text="${snapshot.degradedCount()}">0</div>
+        </div>
+        <div class="card">
+            <div class="muted">DOWN</div>
+            <div style="font-size:34px;font-weight:800" th:text="${snapshot.downCount()}">0</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0">Fleet posture</h2>
+        <p th:text="${snapshot.postureSummary()}">Summary</p>
+        <p class="muted">
+            Elasticity and scalability are not visible in a single JVM demo, but the <em>data model</em> (tiers,
+            component counts, health) is what auto scaling policies and load balancers would consume to scale out/in.
+        </p>
+    </div>
+
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <h2 style="margin:0">Recent environments</h2>
+            <a class="btn primary" th:href="@{/environments/new}">Create environment</a>
+        </div>
+        <p class="muted" th:if="${#lists.isEmpty(environments)}">No rows yet. Create one or run with seed data.</p>
+        <table th:if="${!#lists.isEmpty(environments)}">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Tier</th>
+                <th>Health</th>
+                <th>Components</th>
+                <th>Last deployment</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${environments}">
+                <td th:text="${e.name}">name</td>
+                <td><span class="pill" th:text="${e.tier}">DEV</span></td>
+                <td>
+                    <span th:if="${e.healthSignal.name() == 'UP'}" class="pill up" th:text="${e.healthSignal}">UP</span>
+                    <span th:if="${e.healthSignal.name() == 'DEGRADED'}" class="pill degraded"
+                          th:text="${e.healthSignal}">DEGRADED</span>
+                    <span th:if="${e.healthSignal.name() == 'DOWN'}" class="pill down" th:text="${e.healthSignal}">DOWN</span>
+                </td>
+                <td th:text="${e.componentCount}">0</td>
+                <td>
+                    <div th:text="${e.lastDeploymentLabel}">label</div>
+                    <div class="muted" th:text="${e.lastDeployedAt}">time</div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

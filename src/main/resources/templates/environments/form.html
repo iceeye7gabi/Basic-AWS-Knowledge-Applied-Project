@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${form.id == null ? 'Create environment' : 'Edit environment'}">Form</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main>
+    <h1 th:text="${form.id == null ? 'Create environment' : 'Edit environment'}">Form</h1>
+    <p class="muted">
+        Validation errors are returned to the browser; in AWS API Gateway + Lambda patterns, similar validation
+        might happen at the edge before work hits your domain services.
+    </p>
+
+    <div class="card">
+        <form th:action="@{/environments}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{id}"/>
+
+            <label for="name">Name</label>
+            <input id="name" type="text" th:field="*{name}"/>
+            <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">error</div>
+
+            <label for="tier">Tier</label>
+            <select id="tier" th:field="*{tier}">
+                <option th:each="t : ${tiers}" th:value="${t}" th:text="${t}">DEV</option>
+            </select>
+            <div class="field-error" th:if="${#fields.hasErrors('tier')}" th:errors="*{tier}">error</div>
+
+            <label for="healthSignal">Health signal</label>
+            <select id="healthSignal" th:field="*{healthSignal}">
+                <option th:each="h : ${healthSignals}" th:value="${h}" th:text="${h}">UP</option>
+            </select>
+            <div class="field-error" th:if="${#fields.hasErrors('healthSignal')}" th:errors="*{healthSignal}">error</div>
+
+            <label for="componentCount">Component count</label>
+            <input id="componentCount" type="number" th:field="*{componentCount}"/>
+            <div class="field-error" th:if="${#fields.hasErrors('componentCount')}" th:errors="*{componentCount}">error</div>
+
+            <label for="lastDeploymentLabel">Last deployment label</label>
+            <input id="lastDeploymentLabel" type="text" th:field="*{lastDeploymentLabel}"/>
+            <div class="field-error" th:if="${#fields.hasErrors('lastDeploymentLabel')}" th:errors="*{lastDeploymentLabel}">error</div>
+
+            <label for="lastDeployedAt">Last deployed at (UTC)</label>
+            <input id="lastDeployedAt" type="datetime-local" th:field="*{lastDeployedAt}"/>
+            <div class="field-error" th:if="${#fields.hasErrors('lastDeployedAt')}" th:errors="*{lastDeployedAt}">error</div>
+
+            <label for="notes">Notes</label>
+            <textarea id="notes" th:field="*{notes}"></textarea>
+            <div class="field-error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}">error</div>
+
+            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn primary" type="submit">Save</button>
+                <a class="btn" th:href="@{/environments}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

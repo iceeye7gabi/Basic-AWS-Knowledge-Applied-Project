@@ -1,0 +1,75 @@
+# Deploy the CloudFormation application stack to AWS.
+# Trigger: GitHub Actions → this workflow → "Run workflow" (manual only).
+name: Deploy to AWS (CloudFormation)
+
+on:
+  workflow_dispatch:
+    inputs:
+      aws_region:
+        description: "AWS region for the stack"
+        required: true
+        default: "eu-central-1"
+        type: string
+      stack_name:
+        description: "CloudFormation stack name"
+        required: true
+        default: "cloud-foundations-demo-app"
+        type: string
+      name_prefix:
+        description: "Short NamePrefix parameter (max 20 chars, alphanumeric + hyphen)"
+        required: true
+        default: "cloudfdemo"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-aws-cfn-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: Deploy CloudFormation stack
+        env:
+          STACK_NAME: ${{ inputs.stack_name }}
+          NAME_PREFIX: ${{ inputs.name_prefix }}
+          DB_PASSWORD: ${{ secrets.CFN_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DB_PASSWORD:-}" ] || [ "${#DB_PASSWORD}" -lt 10 ]; then
+            echo "::error::Secret CFN_DB_PASSWORD must be set (min 10 characters). Repo Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          aws cloudformation deploy \
+            --region "${{ inputs.aws_region }}" \
+            --stack-name "${STACK_NAME}" \
+            --template-file infra/cloudformation/template.yaml \
+            --capabilities CAPABILITY_NAMED_IAM \
+            --tags "Application=cloud-foundations-demo" "Environment=dev" "DeployedBy=github-actions" \
+            --parameter-overrides \
+              "NamePrefix=${NAME_PREFIX}" \
+              "DbPassword=${DB_PASSWORD}" \
+              "ContainerImage=public.ecr.aws/docker/library/nginx:alpine" \
+              "ContainerPort=80" \
+              "HealthCheckPath=/"
+
+      - name: Show stack outputs
+        run: |
+          aws cloudformation describe-stacks \
+            --region "${{ inputs.aws_region }}" \
+            --stack-name "${{ inputs.stack_name }}" \
+            --query 'Stacks[0].Outputs' \
+            --output table

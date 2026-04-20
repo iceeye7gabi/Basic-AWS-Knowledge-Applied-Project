@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>AWS Concepts · Cloud Foundations Demo</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main>
+    <h1>AWS Cloud Practitioner concepts in this app</h1>
+    <p class="muted">
+        This page is the short, in-app tour. The README expands the same mapping with interview-ready language.
+    </p>
+
+    <div class="card">
+        <h2 style="margin-top:0">What you are seeing</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Concept</th>
+                <th>Where it shows up here</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Scalability / elasticity</td>
+                <td>Stateless Spring service + external DB is the shape that enables horizontal scale. Counts and health
+                    fields model the signals an Auto Scaling group would use.
+                </td>
+            </tr>
+            <tr>
+                <td>High availability</td>
+                <td>Actuator health checks mimic ELB/ALB target health checks; running multiple instances behind a
+                    load balancer is the next step in AWS.
+                </td>
+            </tr>
+            <tr>
+                <td>Fault tolerance</td>
+                <td>Database outside the app process reduces blast radius. In AWS, Multi-AZ RDS and retries/backoff
+                    (not shown here) deepen resilience.
+                </td>
+            </tr>
+            <tr>
+                <td>Security foundations</td>
+                <td>Secrets via environment variables (not committed), least privilege discussed in README, validation
+                    at the edge of the domain.
+                </td>
+            </tr>
+            <tr>
+                <td>Managed services mindset</td>
+                <td>PostgreSQL in Docker models “let a managed service own the undifferentiated heavy lifting” (RDS),
+                    while the app focuses on business logic.
+                </td>
+            </tr>
+            <tr>
+                <td>Observability</td>
+                <td>Actuator + structured logging hooks (Spring defaults) mirror CloudWatch metrics/alarms patterns.
+                </td>
+            </tr>
+            <tr>
+                <td>Infrastructure as code / automation</td>
+                <td>Dockerfile + Compose + GitHub Actions illustrate repeatable environments and CI/CD gates.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

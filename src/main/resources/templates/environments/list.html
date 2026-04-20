@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Environments · Cloud Foundations Demo</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main>
+    <h1>Deployment environments</h1>
+    <p class="muted">
+        CRUD on a relational store demonstrates <strong>durability</strong> and <strong>separation of concerns</strong>:
+        application servers remain stateless while PostgreSQL holds authoritative state (like Amazon RDS).
+    </p>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 16px">
+        <a class="btn primary" th:href="@{/environments/new}">New environment</a>
+        <a class="btn" th:href="@{/}">Back to dashboard</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Tier</th>
+            <th>Health</th>
+            <th>Components</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${environments}">
+            <td>
+                <div th:text="${e.name}">name</div>
+                <div class="muted" th:text="${e.notes}">notes</div>
+            </td>
+            <td><span class="pill" th:text="${e.tier}">DEV</span></td>
+            <td>
+                <span th:if="${e.healthSignal.name() == 'UP'}" class="pill up" th:text="${e.healthSignal}">UP</span>
+                <span th:if="${e.healthSignal.name() == 'DEGRADED'}" class="pill degraded"
+                      th:text="${e.healthSignal}">DEGRADED</span>
+                <span th:if="${e.healthSignal.name() == 'DOWN'}" class="pill down" th:text="${e.healthSignal}">DOWN</span>
+            </td>
+            <td th:text="${e.componentCount}">0</td>
+            <td>
+                <a class="btn" th:href="@{|/environments/${e.id}/edit|}">Edit</a>
+                <form style="display:inline" th:action="@{|/environments/${e.id}/delete|}" method="post">
+                    <button class="btn danger" type="submit" onclick="return confirm('Delete this environment?');">
+                        Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

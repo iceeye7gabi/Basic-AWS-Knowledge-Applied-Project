@@ -1,0 +1,4 @@
+# cfn-lint only (ignored by AWS CloudFormation at deploy time).
+# Lab template uses a NoEcho parameter for the DB password; production would use Secrets Manager.
+ignore_checks:
+  - W1011

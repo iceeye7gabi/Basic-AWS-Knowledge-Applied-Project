@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site" th:fragment="header">
+    <div class="inner">
+        <div class="brand">Cloud Foundations Demo</div>
+        <nav>
+            <a th:href="@{/}">Dashboard</a>
+            <a th:href="@{/environments}">Environments</a>
+            <a th:href="@{/status}">Status</a>
+            <a th:href="@{/concepts}">AWS Concepts</a>
+        </nav>
+    </div>
+</header>
+
+<footer class="site" th:fragment="footer">
+    <div class="inner">
+        Educational project: intentionally small, strongly annotated against AWS Cloud Practitioner themes.
+    </div>
+</footer>
+</body>
+</html>
