@@ -42,9 +42,9 @@ aws cloudformation deploy \
   --parameter-overrides \
     "NamePrefix=$NAME_PREFIX" \
     "DbPassword=$DB_PASSWORD" \
-    "ContainerImage=public.ecr.aws/docker/library/nginx:alpine" \
-    "ContainerPort=80" \
-    "HealthCheckPath=/"
+    "ContainerImage=" \
+    "ContainerPort=8080" \
+    "HealthCheckPath=/actuator/health"
 
 echo "==> Stack outputs:"
 aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK_NAME" --query 'Stacks[0].Outputs' --output table

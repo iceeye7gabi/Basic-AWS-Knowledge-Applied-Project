@@ -62,9 +62,9 @@ jobs:
             --parameter-overrides \
               "NamePrefix=${NAME_PREFIX}" \
               "DbPassword=${DB_PASSWORD}" \
-              "ContainerImage=public.ecr.aws/docker/library/nginx:alpine" \
-              "ContainerPort=80" \
-              "HealthCheckPath=/"
+              "ContainerImage=" \
+              "ContainerPort=8080" \
+              "HealthCheckPath=/actuator/health"
 
       - name: Show stack outputs
         run: |

@@ -202,16 +202,16 @@ aws cloudformation deploy \
   --parameter-overrides \
     NamePrefix=cloudfdemo \
     DbPassword='REPLACE_WITH_LONG_RANDOM_PASSWORD' \
-    ContainerImage=public.ecr.aws/docker/library/nginx:alpine \
-    ContainerPort=80 \
-    HealthCheckPath=/
+    ContainerImage= \
+    ContainerPort=8080 \
+    HealthCheckPath=/actuator/health
 ```
 
 Use a **strong** `DbPassword` (never commit it). `NamePrefix` must stay short so generated ALB and target group names stay within AWS limits.
 
-After the stack is `CREATE_COMPLETE`, open **CloudFormation → Stacks → your stack → Outputs** for the load balancer URL, ECR URI, and RDS endpoint.
+**Container image:** leave **`ContainerImage` empty** (as above) to use **`{account}.dkr.ecr.{region}.amazonaws.com/{NamePrefix}:latest`** from this stack’s ECR. Build and push your Spring Boot image to that repository **before** or **right after** the first deploy; ECS tasks stay unhealthy until an image exists. To smoke-test infra only, set **`ContainerImage`** to a public placeholder (for example **`public.ecr.aws/docker/library/nginx:alpine`**) and use **`ContainerPort=80`** with **`HealthCheckPath=/`**.
 
-**Run your Spring Boot image:** build and push to the stack’s ECR repository, then deploy again with parameter overrides for your image URI, **`ContainerPort=8080`**, and **`HealthCheckPath=/actuator/health`**.
+After the stack is `CREATE_COMPLETE`, open **CloudFormation → Stacks → your stack → Outputs** for the load balancer URL, ECR URI, and RDS endpoint.
 
 The template passes the database password into the ECS task as a plain environment variable (acceptable for a lab; production would use **Secrets Manager** and tighter IAM).
 
@@ -224,7 +224,7 @@ The **`iac`** job runs **Terraform** `fmt` / `init -backend=false` / `validate` 
 Workflow: **`.github/workflows/deploy-aws-manual.yml`**
 
 - **Trigger**: only **`workflow_dispatch`** (Actions → **Deploy to AWS (CloudFormation)** → **Run workflow**). It does **not** run on push or pull request.
-- **What it does**: runs **`aws cloudformation deploy`** with `infra/cloudformation/template.yaml`, same parameters as the local deploy script (nginx demo image until you change the workflow).
+- **What it does**: runs **`aws cloudformation deploy`** with `infra/cloudformation/template.yaml`, same parameters as the local deploy script (empty **`ContainerImage`** → stack ECR **`:latest`**, port **8080**, health **`/actuator/health`**).
 
 **Repository secrets** (Settings → Secrets and variables → Actions):
 

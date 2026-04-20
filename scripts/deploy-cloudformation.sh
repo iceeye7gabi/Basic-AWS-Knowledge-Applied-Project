@@ -31,9 +31,11 @@ aws cloudformation deploy \
   --parameter-overrides \
     "NamePrefix=$NAME_PREFIX" \
     "DbPassword=$DB_PASSWORD" \
-    "ContainerImage=public.ecr.aws/docker/library/nginx:alpine" \
-    "ContainerPort=80" \
-    "HealthCheckPath=/"
+    "ContainerImage=" \
+    "ContainerPort=8080" \
+    "HealthCheckPath=/actuator/health"
 
 echo "==> Outputs:"
 aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK_NAME" --query 'Stacks[0].Outputs' --output table
+
+echo "==> Reminder: tasks use ECR :latest (see EcrRepositoryUri). Authenticate, docker build, tag, and push before expecting the ALB to serve the app."

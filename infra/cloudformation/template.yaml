@@ -21,18 +21,21 @@ Parameters:
 
   ContainerImage:
     Type: String
-    Default: public.ecr.aws/docker/library/nginx:alpine
-    Description: Container image URI (nginx demo by default; switch to your ECR image for Spring Boot).
+    Default: ""
+    MinLength: 0
+    Description: >
+      Full image URI (optional). Leave empty to use this stack's ECR repository at tag latest
+      (build and push your Spring Boot image there first). Set a public image (e.g. nginx) only for infra smoke tests.
 
   ContainerPort:
     Type: Number
-    Default: 80
+    Default: 8080
     Description: Container listen port (8080 for this project's Dockerfile).
 
   HealthCheckPath:
     Type: String
-    Default: /
-    Description: ALB health check path (/actuator/health for Spring Boot).
+    Default: /actuator/health
+    Description: ALB target group health check path (/actuator/health for Spring Boot).
 
   DbInstanceClass:
     Type: String
@@ -41,6 +44,9 @@ Parameters:
       - db.t4g.micro
       - db.t4g.small
     Description: RDS instance class (cost driver).
+
+Conditions:
+  HasCustomContainerImage: !Not [!Equals [!Ref ContainerImage, ""]]
 
 Resources:
   VPC:
@@ -348,7 +354,10 @@ Resources:
       TaskRoleArn: !GetAtt EcsTaskRole.Arn
       ContainerDefinitions:
         - Name: app
-          Image: !Ref ContainerImage
+          Image: !If
+            - HasCustomContainerImage
+            - !Ref ContainerImage
+            - !Sub "${AppRepository.RepositoryUri}:latest"
           Essential: true
           PortMappings:
             - ContainerPort: !Ref ContainerPort
