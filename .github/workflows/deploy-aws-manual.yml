@@ -35,6 +35,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate required Actions secrets
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          CFN_DB_PASSWORD: ${{ secrets.CFN_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          errs=()
+          [ -n "${AWS_ACCESS_KEY_ID:-}" ] || errs+=("AWS_ACCESS_KEY_ID is empty")
+          [ -n "${AWS_SECRET_ACCESS_KEY:-}" ] || errs+=("AWS_SECRET_ACCESS_KEY is empty")
+          if [ -z "${CFN_DB_PASSWORD:-}" ] || [ "${#CFN_DB_PASSWORD}" -lt 10 ]; then
+            errs+=("CFN_DB_PASSWORD is missing or shorter than 10 characters (CloudFormation DbPassword / RDS demo user)")
+          fi
+          if [ "${#errs[@]}" -gt 0 ]; then
+            echo "::error::This workflow needs repository Actions secrets. Fix the following, then re-run:"
+            for m in "${errs[@]}"; do echo "::error::  - $m"; done
+            echo "::notice::GitHub → your repo → Settings → Secrets and variables → Actions → New repository secret."
+            echo "::notice::Create CFN_DB_PASSWORD with a strong random value (openssl rand -hex 16 is enough length)."
+            exit 1
+          fi
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -49,10 +70,6 @@ jobs:
           DB_PASSWORD: ${{ secrets.CFN_DB_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "${DB_PASSWORD:-}" ] || [ "${#DB_PASSWORD}" -lt 10 ]; then
-            echo "::error::Secret CFN_DB_PASSWORD must be set (min 10 characters). Repo Settings → Secrets and variables → Actions."
-            exit 1
-          fi
           aws cloudformation deploy \
             --region "${{ inputs.aws_region }}" \
             --stack-name "${STACK_NAME}" \
