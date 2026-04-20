@@ -17,7 +17,8 @@ cloud-foundations-demo/
 ├── docker-compose.yml
 ├── .github/workflows/
 │   ├── ci.yml
-│   └── deploy-aws-manual.yml   # manual-only deploy to AWS (CloudFormation)
+│   ├── deploy-aws-manual.yml   # manual-only deploy to AWS (CloudFormation)
+│   └── push-ecr-manual.yml     # manual build + push Docker image to ECR
 ├── infra/
 │   ├── cloudformation/
 │   │   ├── template.yaml       # single stack = application in AWS Console
@@ -238,6 +239,15 @@ Optional workflow inputs when you click **Run workflow**: **aws_region** (defaul
 
 For production-style setups, prefer **OIDC** (`aws-actions/configure-aws-credentials` with a role and `id-token: write`) instead of long-lived access keys; this repo uses keys to stay Cloud Practitioner–simple.
 
+### Push container image to ECR (manual)
+
+Workflow: **`.github/workflows/push-ecr-manual.yml`**
+
+- **Trigger**: **Actions** → **Push image to ECR** → **Run workflow**.
+- **What it does**: builds the repo **`Dockerfile`** and pushes **`{account}.dkr.ecr.{region}.amazonaws.com/{ecr_repository_name}:{image_tag}`** (defaults match the deploy script: region **`eu-central-1`**, repo name **`cloudfdemo`**, tag **`latest`**).
+- **Secrets**: only **`AWS_ACCESS_KEY_ID`** and **`AWS_SECRET_ACCESS_KEY`** (same as deploy). The IAM principal needs **ECR push** permissions on that repository (for example **`AmazonEC2ContainerRegistryPowerUser`** for a lab).
+- **When to run it**: after the CloudFormation stack has created the **ECR** repository, and **before** (or right after) ECS tasks are expected to pull **`…:latest`** so you avoid **`CannotPullContainerError`**.
+
 ## How CI/CD works
 
 Workflow: `.github/workflows/ci.yml`
@@ -249,7 +259,7 @@ Workflow: `.github/workflows/ci.yml`
 5. **Build a Docker image** with `docker/build-push-action` (`load: true`, no registry push) so the Dockerfile stays honest in CI.
 6. **`docker compose config >/dev/null`**: validates `docker-compose.yml` syntax (infrastructure-as-code style gate).
 
-**Separate workflow**: **`.github/workflows/deploy-aws-manual.yml`** only runs when you start it from the Actions tab (manual CloudFormation deploy to AWS; see above).
+**Separate workflows** (Actions tab only): **`.github/workflows/deploy-aws-manual.yml`** (CloudFormation deploy) and **`.github/workflows/push-ecr-manual.yml`** (build and push the app image to ECR); see above.
 
 This mirrors the idea of **CodeBuild** (build + test) plus a container build step; orchestration here is **GitHub Actions** instead of **CodePipeline**, but the *principles* (automated gates, repeatable artifact) are the same.
 
